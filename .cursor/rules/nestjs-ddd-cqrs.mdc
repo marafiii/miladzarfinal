@@ -1,0 +1,95 @@
+﻿---
+description: NestJS DDD + CQRS structure and conventions
+alwaysApply: true
+---
+
+# NestJS DDD + CQRS Structure Rule
+
+- Enforce modular architecture per bounded context:
+  - application, domain, infrastructure, presentation
+- Follow CQRS strictly:
+  - Commands in `application/services/commands/<action>/`
+  - Queries in `application/services/queries/<action>/`
+  - Each action folder must contain command/query, handler, and `index.ts`
+- UseCase classes (`application/use-cases`) must orchestrate only via `CommandBus`/`QueryBus`.
+- Do not inject repositories into controllers or use-cases.
+- Only handlers may call repository interfaces.
+- Only repository implementations (`domain/repositories`) may access Prisma/DB directly.
+- Keep interfaces in dedicated files under `domain/interfaces`.
+- Keep entities in `domain/models/entities`.
+- Controllers must be versioned/platform-aware (e.g. `controllers/v1`, `controllers/internal`).
+- DTOs must live in `presentation/dtos`.
+- API docs/OpenAPI models must live in `presentation/openapis`.
+- All layers should expose barrel exports via `index.ts`.
+- File naming must be kebab-case.
+- Required suffixes:
+  - `*.command.ts`, `*.query.ts`, `*.handler.ts`, `*.usecase.ts`
+  - `*.repository.ts`, `*.entity.ts`, `*.interface.ts`
+  - `*.controller.ts`, `*.dto.ts`, `*.mapper.ts`, `*.guard.ts`, `*.module.ts`
+- API response shape must be:
+  - `data`
+  - `meta.status_code`
+  - `meta.timestamp`
+  - optional `meta.pagination {offset, limit, total_items}`
+- Enum names and enum members must be UPPERCASE.
+- Prefer existing functions and patterns before introducing new abstractions.
+- Respect SOLID and DRY.
+
+## Required Module Structure
+
+```text
+{module}/
+  application/
+    interfaces/
+    mappers/
+    services/
+      commands/
+        {action}/
+          {action}.command.ts
+          {action}.handler.ts
+          index.ts
+        index.ts
+      queries/
+        {action}/
+          {action}.query.ts
+          {action}.handler.ts
+          index.ts
+        index.ts
+      index.ts
+    types/
+    use-cases/
+      {action}.usecase.ts
+      index.ts
+
+  domain/
+    interfaces/
+      {aggregate}-repository.interface.ts
+      index.ts
+    models/
+      entities/
+        {entity}.entity.ts
+        index.ts
+      index.ts
+    repositories/
+      {aggregate}.repository.ts
+      index.ts
+
+  infrastructure/
+    controllers/
+    gateways/
+    module/
+      {module}.module.ts
+      index.ts
+    services/
+
+  presentation/
+    controllers/
+      v1/
+      internal/
+      index.ts
+    decorators/
+    dtos/
+      index.ts
+    guards/
+    openapis/
+```

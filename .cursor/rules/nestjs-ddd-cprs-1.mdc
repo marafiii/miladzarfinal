@@ -1,0 +1,134 @@
+---
+alwaysApply: true
+---
+
+---
+description: NestJS DDD + CQRS architecture, folder structure, naming, and API conventions
+alwaysApply: true
+---
+
+# NestJS DDD + CQRS Project Rule
+
+## Core Principles
+- Use NestJS.
+- Follow DDD and CQRS strictly.
+- Follow SOLID and DRY.
+- Reuse existing functions/services before introducing new abstractions.
+- Keep complex logic documented with short, useful comments.
+
+## Required Module Structure
+For each business module, keep this exact structure:
+
+{module_name}/
+  application/
+    maps/
+    interfaces/
+    mappers/
+    services/
+      commands/
+        {action}/
+          {action}.command.ts
+          {action}.handler.ts
+          index.ts
+        index.ts
+      queries/
+        {action}/
+          {action}.query.ts
+          {action}.handler.ts
+          index.ts
+        index.ts
+      index.ts
+    types/
+    use-cases/
+      {action}.usecase.ts
+      index.ts
+  domain/
+    interfaces/
+      {entity}-repository.interface.ts
+      index.ts
+    models/
+      entities/
+        {entity}.entity.ts
+        index.ts
+      repositories/
+        {entity}.repository.ts
+      index.ts
+  infrastructure/
+    enums/
+    controllers/
+    gateways/
+    module/
+      {module}.module.ts
+      index.ts
+    services/
+  presentation/
+    controllers/
+      v1/
+        {feature}-{platform}.controller.ts
+      internal/
+        {feature}-internal.controller.ts
+      index.ts
+    decorators/
+    dtos/
+      index.ts
+    guards/
+    openapis/
+
+## Layer Responsibilities (Strict)
+- Controllers must call UseCases (or CommandBus/QueryBus), not repositories.
+- UseCases must orchestrate flow only.
+- Repositories must NEVER be injected into Controllers or UseCases.
+- Only CQRS handlers may use repository interfaces.
+- Direct DB access (Prisma/SQL/Mongo/Clickhouse) is allowed ONLY in repository implementations.
+- External API calls and side effects must be handled in handlers (or infra services called by handlers).
+- Repository interfaces must live in domain/interfaces.
+- Do not define inline interfaces inside classes/usecases.
+
+## Naming Conventions
+- File/folder names must be kebab-case.
+- Required suffixes:
+  - *.command.ts
+  - *.query.ts
+  - *.handler.ts
+  - *.usecase.ts
+  - *.repository.ts
+  - *.interface.ts
+  - *.entity.ts
+  - *.controller.ts
+  - *.dto.ts
+  - *.mapper.ts
+  - *.guard.ts
+  - *.module.ts
+- Keep barrel exports with index.ts per folder boundary.
+
+## Enums
+- Enum names must be UPPERCASE.
+- Enum members must be UPPERCASE.
+
+## Routing Standards
+- Routes must include version and platform context:
+  - /v1/client/...
+  - /v1/tv/...
+  - /v1/internal/...
+- Place controllers under presentation/controllers/v1 or presentation/controllers/internal.
+
+## API Response Contract
+- All successful responses must follow:
+  - Non-paginated:
+    - data
+    - meta.status_code
+    - meta.timestamp
+  - Paginated:
+    - data
+    - meta.status_code
+    - meta.timestamp
+    - meta.pagination.offset
+    - meta.pagination.limit
+    - meta.pagination.total_items
+
+## Guardrails For Code Generation
+- Do not break folder structure.
+- Do not place business logic in controllers.
+- Do not place DB logic outside repositories.
+- Do not bypass CQRS by calling repositories from usecases/controllers.
+- Keep new code aligned with existing module patterns.

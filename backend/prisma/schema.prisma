@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum OTP_PURPOSE {
+  REGISTRATION
+}
+
+model User {
+  id              String    @id @default(cuid())
+  username        String?   @unique
+  passwordHash    String?
+  phone           String?   @unique
+  phoneVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model OtpVerification {
+  id         String      @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  purpose    OTP_PURPOSE @default(REGISTRATION)
+  createdAt  DateTime    @default(now())
+
+  @@index([phone, purpose])
+}

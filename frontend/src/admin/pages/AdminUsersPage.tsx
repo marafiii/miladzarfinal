@@ -1,35 +1,41 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AdminCard } from '../components/ui/AdminCard';
 import { VIP_LABELS, KYC_LABELS, formatPrice } from '../../lib/format';
 import {
-  getAdminUsers,
-  saveAdminUsers,
-  type AdminManagedUser,
-} from '../services/admin-mock-data';
+  listAdminUsers,
+  updateAdminUser,
+  type AdminUserRow,
+} from '../services/admin-users.service';
 import { ROLE_LABELS, type AdminRole } from '../types/permissions';
 
 export function AdminUsersPage() {
-  const [users, setUsers] = useState(getAdminUsers);
+  const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [filter, setFilter] = useState<'all' | 'vip' | 'active'>('all');
+  const [loading, setLoading] = useState(true);
 
-  const filtered = users.filter((u) => {
-    if (filter === 'vip') return ['GOLD', 'PLATINUM', 'SILVER'].includes(u.vipLevel);
-    if (filter === 'active') return u.orderCount > 3;
-    return true;
-  });
-
-  const toggleBlock = (id: string) => {
-    const next = users.map((u) =>
-      u.id === id ? { ...u, isBlocked: !u.isBlocked, accountStatus: u.isBlocked ? 'ACTIVE' : 'BLOCKED' } : u,
-    );
-    setUsers(next);
-    saveAdminUsers(next);
+  const load = () => {
+    setLoading(true);
+    listAdminUsers({
+      limit: 100,
+      vip: filter === 'vip',
+      active: filter === 'active',
+    })
+      .then((r) => setUsers(r.items))
+      .catch(() => setUsers([]))
+      .finally(() => setLoading(false));
   };
 
-  const setVip = (id: string, vip: string) => {
-    const next = users.map((u) => (u.id === id ? { ...u, vipLevel: vip } : u));
-    setUsers(next);
-    saveAdminUsers(next);
+  useEffect(() => { load(); }, [filter]);
+
+  const toggleBlock = async (userId: string, current: string) => {
+    const next = current === 'BLOCKED' ? 'ACTIVE' : 'BLOCKED';
+    await updateAdminUser(userId, { accountStatus: next });
+    load();
+  };
+
+  const setVip = async (userId: string, vip: string) => {
+    await updateAdminUser(userId, { vipLevel: vip });
+    load();
   };
 
   return (
@@ -42,12 +48,12 @@ export function AdminUsersPage() {
             onClick={() => setFilter(f)}
             className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? 'bg-indigo-600 text-white' : 'bg-white border'}`}
           >
-            {f === 'all' ? 'همه' : f === 'vip' ? 'VIP' : 'فعال (۳+ سفارش)'}
+            {f === 'all' ? 'همه' : f === 'vip' ? 'VIP' : 'خریدار فعال'}
           </button>
         ))}
       </div>
 
-      <AdminCard title={`کاربران (${filtered.length})`}>
+      <AdminCard title={`کاربران (${users.length})${loading ? ' — بارگذاری...' : ''}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -58,20 +64,24 @@ export function AdminUsersPage() {
                 <th className="py-2 text-right">KYC</th>
                 <th className="py-2 text-right">کیف پول</th>
                 <th className="py-2 text-right">خرید کل</th>
-                <th className="py-2 text-right">سفارش</th>
                 <th className="py-2" />
               </tr>
             </thead>
             <tbody>
-              {filtered.map((u) => (
-                <UserRow key={u.id} user={u} onBlock={() => toggleBlock(u.id)} onVip={(v) => setVip(u.id, v)} />
+              {users.map((u) => (
+                <UserRow
+                  key={u.userId}
+                  user={u}
+                  onBlock={() => toggleBlock(u.userId, u.accountStatus)}
+                  onVip={(v) => setVip(u.userId, v)}
+                />
               ))}
             </tbody>
           </table>
         </div>
       </AdminCard>
 
-      <AdminCard title="سطح دسترسی ادمین‌ها (نمونه)">
+      <AdminCard title="سطح دسترسی ادمین‌ها">
         <ul className="space-y-2 text-sm">
           {(Object.keys(ROLE_LABELS) as AdminRole[]).map((r) => (
             <li key={r} className="flex justify-between rounded-lg bg-slate-50 px-3 py-2">
@@ -91,14 +101,18 @@ function UserRow({
   onBlock,
   onVip,
 }: {
-  user: AdminManagedUser;
+  user: AdminUserRow;
   onBlock: () => void;
   onVip: (v: string) => void;
 }) {
+  const blocked = u.accountStatus === 'BLOCKED';
+  const name = [u.firstName, u.lastName].filter(Boolean).join(' ') || '—';
+  const phone = u.phone ?? u.userPhone ?? '—';
+
   return (
-    <tr className={`border-b ${u.isBlocked ? 'bg-red-50' : ''}`}>
-      <td className="py-3">{u.firstName} {u.lastName}</td>
-      <td className="py-3" dir="ltr">{u.phone}</td>
+    <tr className={`border-b ${blocked ? 'bg-red-50' : ''}`}>
+      <td className="py-3">{name}</td>
+      <td className="py-3" dir="ltr">{phone}</td>
       <td className="py-3">
         <select
           value={u.vipLevel}
@@ -106,21 +120,20 @@ function UserRow({
           className="rounded border text-xs"
         >
           {Object.keys(VIP_LABELS).map((k) => (
-            <option key={k} value={k}>{VIP_LABELS[k]}</option>
+            <option key={k} value={k}>{VIP_LABELS[k as keyof typeof VIP_LABELS]}</option>
           ))}
         </select>
       </td>
-      <td className="py-3">{KYC_LABELS[u.kycStatus]}</td>
+      <td className="py-3">{KYC_LABELS[u.kycStatus as keyof typeof KYC_LABELS] ?? u.kycStatus}</td>
       <td className="py-3">{formatPrice(u.walletBalance)}</td>
       <td className="py-3">{formatPrice(u.totalPurchaseAmount)}</td>
-      <td className="py-3">{u.orderCount}</td>
       <td className="py-3">
         <button
           type="button"
           onClick={onBlock}
-          className={`text-xs ${u.isBlocked ? 'text-emerald-600' : 'text-red-600'}`}
+          className={`text-xs ${blocked ? 'text-emerald-600' : 'text-red-600'}`}
         >
-          {u.isBlocked ? 'فعال‌سازی' : 'مسدود'}
+          {blocked ? 'فعال‌سازی' : 'مسدود'}
         </button>
       </td>
     </tr>

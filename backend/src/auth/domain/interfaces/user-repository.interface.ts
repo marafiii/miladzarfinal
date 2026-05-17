@@ -10,8 +10,10 @@ export interface CreateUserInput {
 }
 
 export interface UserRepositoryPort {
+  findById(id: string): Promise<UserEntity | null>;
   findByUsername(username: string): Promise<UserEntity | null>;
   findByPhone(phone: string): Promise<UserEntity | null>;
+  getPasswordHash(userId: string): Promise<string | null>;
   create(input: CreateUserInput): Promise<UserEntity>;
   /** OTP مصرف و کاربر ایجاد می‌شود در یک transaction اتمیک */
   createWithConsumedOtp(input: CreateUserInput, otpId: string): Promise<UserEntity>;

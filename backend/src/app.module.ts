@@ -18,6 +18,7 @@ import { CollectionModule } from './collection/infrastructure/module/collection.
 import { ProductModule } from './product/infrastructure/module/product.module.js';
 import { GoldPriceModule } from './gold-price/infrastructure/module/gold-price.module.js';
 import { ReviewModule } from './review/infrastructure/module/review.module.js';
+import { UserModule } from './user/infrastructure/module/user.module.js';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { ReviewModule } from './review/infrastructure/module/review.module.js';
     ProductModule,
     GoldPriceModule,
     ReviewModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [

@@ -15,7 +15,7 @@ export function SecurityPage() {
   const changePassword = async () => {
     if (!user) return;
     await userService.updatePassword(user.id, current, newPass);
-    setMsg('رمز عبور با موفقیت تغییر کرد (شبیه‌سازی)');
+    setMsg('رمز عبور با موفقیت تغییر کرد.');
     setCurrent('');
     setNewPass('');
   };

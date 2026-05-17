@@ -1,11 +1,6 @@
 import { api } from '../lib/api';
 import type { ApiResponse, ProductSummary } from '../types';
 
-interface ListResponse {
-  data: ProductSummary[];
-  meta: ApiResponse<unknown>['meta'];
-}
-
 export async function listProducts(params?: {
   limit?: number;
   offset?: number;
@@ -16,13 +11,12 @@ export async function listProducts(params?: {
   if (params?.offset) q.set('offset', String(params.offset));
   if (params?.search) q.set('search', params.search);
 
-  const res = await fetch(
-    `${import.meta.env.VITE_API_URL ?? '/api'}/v1/client/products?${q}`,
+  const res = await api<ApiResponse<ProductSummary[]>>(
+    `/v1/client/products?${q}`,
   );
-  const json = (await res.json()) as ListResponse;
   return {
-    items: json.data ?? [],
-    total: json.meta?.pagination?.total_items ?? json.data?.length ?? 0,
+    items: res.data ?? [],
+    total: res.meta?.pagination?.total_items ?? res.data?.length ?? 0,
   };
 }
 

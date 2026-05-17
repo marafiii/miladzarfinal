@@ -37,4 +37,14 @@ export interface DiscountCodeRepositoryPort {
 
   /** Check if a specific user has already used this code */
   hasUserUsed(discountCodeId: string, userId: string): Promise<boolean>;
+
+  listUsesByUser(userId: string): Promise<
+    {
+      id: string;
+      code: string;
+      value: number;
+      type: string;
+      usedAt: string;
+    }[]
+  >;
 }

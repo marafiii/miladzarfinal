@@ -19,7 +19,7 @@ npm run dev
 | مسیر | توضیح |
 |------|--------|
 | `/admin` | داشبورد — فروش، VIP، موجودی، طلا، نقد/سوال، سفارشات |
-| `/admin/users` | کاربران، KYC، VIP، مسدودسازی (mock) |
+| `/admin/users` | کاربران، KYC، VIP، مسدودسازی (API) |
 | `/admin/products` | CRUD محصولات (API داخلی) |
 | `/admin/attributes` | ویژگی‌ها و مقادیر |
 | `/admin/categories` | درخت دسته‌بندی |
@@ -46,12 +46,28 @@ npm run dev
 | `/reviews` | نقد و سوال |
 | `/discounts` | کدهای تخفیف |
 
-## APIهای متصل
+## APIهای متصل (پروکسی `/api` → `localhost:3000`)
 
-- `GET /v1/client/gold-price` — قیمت طلا
-- `GET /v1/client/products` — لیست محصولات
-- `POST /v1/client/discount-codes/apply` — اعمال تخفیف
-- `POST /v1/client/products/:id/reviews` — ثبت نقد
-- `POST /v1/client/auth/*` — ورود
+### احراز هویت
+- `POST /v1/client/auth/login/password` — ورود با موبایل و رمز
+- `POST /v1/client/auth/login/otp/send` · `login/otp/verify` — ورود OTP
+- `POST /v1/client/auth/credentials` — ثبت‌نام
+- `POST /v1/client/auth/otp/send` · `otp/verify` — ثبت‌نام با موبایل
 
-پروفایل، سفارشات، سبد و علاقه‌مندی تا زمان API اختصاصی از localStorage استفاده می‌کنند.
+### کاربر
+- `GET/PATCH /v1/client/users/:id/profile`
+- `POST /v1/client/users/:id/kyc`
+- `PATCH /v1/client/users/:id/password`
+
+### فروشگاه
+- `GET /v1/client/products` · `gold-price`
+- `GET/POST /v1/client/discount-codes/*`
+- `POST /v1/client/products/:id/reviews` · `questions`
+
+### ادمین (`/v1/internal/...`)
+- محصولات، دسته‌ها، برند، کالکشن، ویژگی‌ها، تخفیف، طلا، نقد/سوال، **کاربران**
+
+### هنوز localStorage
+- سفارشات (`/orders`) — جدول Order در بک‌اند نیست
+- سبد و علاقه‌مندی
+- ورود پنل ادمین (`admin@miladzar.com` محلی)

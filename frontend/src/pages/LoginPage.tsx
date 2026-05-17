@@ -8,7 +8,7 @@ import * as authService from '../services/auth.service';
 export function LoginPage() {
   const { login, loginWithOtp } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'password' | 'otp'>('password');
+  const [mode, setMode] = useState<'password' | 'otp' | 'register'>('password');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -21,7 +21,10 @@ export function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      if (mode === 'password') {
+      if (mode === 'register') {
+        await authService.registerWithCredentials(phone, password);
+        await login(phone, password);
+      } else if (mode === 'password') {
         await login(phone, password);
       } else {
         await loginWithOtp(phone, code);
@@ -29,25 +32,22 @@ export function LoginPage() {
       navigate('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ورود ناموفق');
-      // دمو: ورود بدون API
-      if (phone) {
-        localStorage.setItem(
-          'miladzar_user',
-          JSON.stringify({ id: 'demo_user', phone }),
-        );
-        window.location.href = '/';
-      }
     } finally {
       setLoading(false);
     }
   };
 
   const sendOtp = async () => {
+    setError('');
     try {
-      await authService.sendOtp(phone);
+      if (mode === 'register') {
+        await authService.sendRegistrationOtp(phone);
+      } else {
+        await authService.sendOtp(phone);
+      }
       setOtpSent(true);
-    } catch {
-      setOtpSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ارسال کد ناموفق');
     }
   };
 
@@ -63,23 +63,23 @@ export function LoginPage() {
         </div>
 
         <div className="flex gap-2 rounded-xl bg-gold-50 p-1">
-          {(['password', 'otp'] as const).map((m) => (
+          {(['password', 'otp', 'register'] as const).map((m) => (
             <button
               key={m}
               type="button"
-              onClick={() => setMode(m)}
-              className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
+              onClick={() => { setMode(m); setOtpSent(false); setError(''); }}
+              className={`flex-1 rounded-lg py-2 text-xs font-medium transition ${
                 mode === m ? 'bg-white text-gold-700 shadow' : 'text-ink-500'
               }`}
             >
-              {m === 'password' ? 'رمز عبور' : 'کد پیامکی'}
+              {m === 'password' ? 'ورود' : m === 'otp' ? 'OTP' : 'ثبت‌نام'}
             </button>
           ))}
         </div>
 
-        <Input label="شماره موبایل" value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" />
+        <Input label="شماره موبایل / نام کاربری" value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" />
 
-        {mode === 'password' ? (
+        {mode !== 'otp' ? (
           <Input
             label="رمز عبور"
             type="password"
@@ -101,8 +101,12 @@ export function LoginPage() {
         {error && <p className="text-center text-sm text-red-600">{error}</p>}
 
         <Button type="submit" className="w-full" loading={loading}>
-          ورود
+          {mode === 'register' ? 'ثبت‌نام و ورود' : 'ورود'}
         </Button>
+
+        <p className="text-center text-xs text-ink-400">
+          بک‌اند: <code className="bg-gold-50 px-1">localhost:3000</code> · فرانت: پروکسی <code className="bg-gold-50 px-1">/api</code>
+        </p>
       </form>
     </div>
   );

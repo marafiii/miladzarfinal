@@ -2,15 +2,15 @@ import { api } from '../lib/api';
 import type { ApiResponse, Question, Review } from '../types';
 
 export async function getProductReviews(
-  productId: string,
+  productIdOrSlug: string,
   limit = 20,
   offset = 0,
 ): Promise<Review[]> {
   try {
     const res = await api<{ data: Review[] }>(
-      `/v1/client/products/${productId}/reviews?limit=${limit}&offset=${offset}`,
+      `/v1/client/products/${productIdOrSlug}/reviews?limit=${limit}&offset=${offset}`,
     );
-    return res.data;
+    return res.data ?? [];
   } catch {
     return [];
   }
@@ -32,7 +32,7 @@ export async function getProductQuestions(productId: string): Promise<Question[]
     const res = await api<ApiResponse<Question[]>>(
       `/v1/client/products/${productId}/questions`,
     );
-    return res.data;
+    return res.data ?? [];
   } catch {
     return [];
   }

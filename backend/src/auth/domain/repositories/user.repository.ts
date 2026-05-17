@@ -10,6 +10,19 @@ import { UserEntity } from '../models/entities/user.entity.js';
 export class UserRepository implements UserRepositoryPort {
   constructor(private readonly prisma: PrismaService) {}
 
+  async findById(id: string): Promise<UserEntity | null> {
+    const row = await this.prisma.user.findUnique({ where: { id } });
+    return row ? this.map(row) : null;
+  }
+
+  async getPasswordHash(userId: string): Promise<string | null> {
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true },
+    });
+    return row?.passwordHash ?? null;
+  }
+
   async findByUsername(username: string): Promise<UserEntity | null> {
     const row = await this.prisma.user.findUnique({
       where: { username },

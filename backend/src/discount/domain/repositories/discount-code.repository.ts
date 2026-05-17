@@ -97,6 +97,21 @@ export class DiscountCodeRepository implements DiscountCodeRepositoryPort {
     return count > 0;
   }
 
+  async listUsesByUser(userId: string) {
+    const rows = await this.prisma.discountCodeUse.findMany({
+      where: { userId },
+      include: { discountCode: true },
+      orderBy: { usedAt: 'desc' },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      code: r.discountCode.code,
+      value: r.discountCode.value.toNumber(),
+      type: r.discountCode.type,
+      usedAt: r.usedAt.toISOString(),
+    }));
+  }
+
   private map(row: {
     id: string; code: string; type: string; value: { toNumber(): number };
     scope: string; userId: string | null; maxUses: number | null;

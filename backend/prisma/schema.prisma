@@ -11,6 +11,7 @@ datasource db {
 
 enum OTP_PURPOSE {
   REGISTRATION
+  LOGIN
 }
 
 enum GENDER {

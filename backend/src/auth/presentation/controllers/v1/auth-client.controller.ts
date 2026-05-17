@@ -17,14 +17,20 @@ import { Throttle } from '@nestjs/throttler';
 import {
   CheckPhoneAvailabilityUsecase,
   CompleteRegistrationWithPhoneUsecase,
+  LoginWithPhonePasswordUsecase,
   RegisterWithCredentialsUsecase,
+  SendLoginOtpUsecase,
   SendRegistrationOtpUsecase,
+  VerifyLoginOtpUsecase,
 } from '../../../application/use-cases/index.js';
 import { toApiSuccess } from '../../../../shared/mappers/api-response.mapper.js';
 import {
   CompleteRegistrationWithPhoneDto,
+  LoginWithPhonePasswordDto,
   RegisterWithCredentialsDto,
+  SendLoginOtpDto,
   SendRegistrationOtpDto,
+  VerifyLoginOtpDto,
 } from '../../dtos/index.js';
 import {
   CheckPhoneAvailabilityResponseOpenapi,
@@ -41,7 +47,43 @@ export class AuthClientController {
     private readonly sendRegistrationOtp: SendRegistrationOtpUsecase,
     private readonly completeRegistrationWithPhone: CompleteRegistrationWithPhoneUsecase,
     private readonly checkPhoneAvailability: CheckPhoneAvailabilityUsecase,
+    private readonly loginWithPhonePassword: LoginWithPhonePasswordUsecase,
+    private readonly sendLoginOtpUc: SendLoginOtpUsecase,
+    private readonly verifyLoginOtpUc: VerifyLoginOtpUsecase,
   ) {}
+
+  @Post('login/password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'ورود با شماره موبایل و رمز عبور' })
+  async loginPassword(@Body() dto: LoginWithPhonePasswordDto) {
+    const result = await this.loginWithPhonePassword.execute(dto.phone, dto.password);
+    return toApiSuccess({
+      id: result.userId,
+      phone: result.phone,
+      username: result.username,
+    });
+  }
+
+  @Post('login/otp/send')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ otp: { ttl: 600_000, limit: 5 } })
+  @ApiOperation({ summary: 'ارسال کد OTP برای ورود' })
+  async sendLoginOtp(@Body() dto: SendLoginOtpDto) {
+    const result = await this.sendLoginOtpUc.execute(dto.phone);
+    return toApiSuccess(result);
+  }
+
+  @Post('login/otp/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'ورود با کد OTP' })
+  async verifyLoginOtp(@Body() dto: VerifyLoginOtpDto) {
+    const result = await this.verifyLoginOtpUc.execute(dto.phone, dto.code);
+    return toApiSuccess({
+      id: result.userId,
+      phone: result.phone,
+      username: result.username,
+    });
+  }
 
   @Post('credentials')
   @HttpCode(HttpStatus.CREATED)

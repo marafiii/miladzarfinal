@@ -152,3 +152,19 @@ export interface DiscountValidation {
   type: string;
   message?: string;
 }
+
+/** پاسخ API اعتبارسنجی تخفیف */
+export interface DiscountValidationApi {
+  isValid: boolean;
+  reason: string | null;
+  discountType: string | null;
+  discountValue: number | null;
+  code: string | null;
+}
+
+/** پاسخ API اعمال تخفیف */
+export interface DiscountApplyApi {
+  discountType: string;
+  discountValue: number;
+  code: string;
+}

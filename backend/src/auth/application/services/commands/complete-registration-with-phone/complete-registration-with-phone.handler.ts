@@ -12,25 +12,29 @@ import { OTP_VERIFICATION_REPOSITORY } from '../../../../domain/interfaces/otp-v
 import type { OtpVerificationRepositoryPort } from '../../../../domain/interfaces/otp-verification-repository.interface.js';
 import { USER_REPOSITORY } from '../../../../domain/interfaces/user-repository.interface.js';
 import type { UserRepositoryPort } from '../../../../domain/interfaces/user-repository.interface.js';
+import { USER_PROFILE_REPOSITORY } from '../../../../../user/domain/interfaces/user-profile-repository.interface.js';
+import type { UserProfileRepositoryPort } from '../../../../../user/domain/interfaces/user-profile-repository.interface.js';
 import { CompleteRegistrationWithPhoneCommand } from './complete-registration-with-phone.command.js';
 
 @CommandHandler(CompleteRegistrationWithPhoneCommand)
 @Injectable()
 export class CompleteRegistrationWithPhoneHandler implements ICommandHandler<
   CompleteRegistrationWithPhoneCommand,
-  { userId: string }
+  { userId: string; phone: string | null; username: string | null }
 > {
   constructor(
     @Inject(USER_REPOSITORY) private readonly users: UserRepositoryPort,
     @Inject(OTP_VERIFICATION_REPOSITORY)
     private readonly otps: OtpVerificationRepositoryPort,
+    @Inject(USER_PROFILE_REPOSITORY)
+    private readonly profiles: UserProfileRepositoryPort,
   ) {}
 
   private static readonly MAX_OTP_ATTEMPTS = 5;
 
   async execute(
     command: CompleteRegistrationWithPhoneCommand,
-  ): Promise<{ userId: string }> {
+  ): Promise<{ userId: string; phone: string | null; username: string | null }> {
     const phone = normalizeIranMobile(command.phone);
     if (!phone) {
       throw new BadRequestException('شماره موبایل معتبر نیست.');
@@ -71,6 +75,8 @@ export class CompleteRegistrationWithPhoneHandler implements ICommandHandler<
       active.id,
     );
 
-    return { userId: user.id };
+    await this.profiles.getOrCreateForUser(user.id, phone);
+
+    return { userId: user.id, phone: user.phone, username: user.username };
   }
 }

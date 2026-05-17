@@ -22,8 +22,14 @@ export function CartPage() {
     try {
       const res = await discountService.applyDiscount(code.trim(), user.id);
       if (res.valid) {
-        setDiscount(Math.round(total * (res.value / 100)));
-        setDiscountMsg(`کد ${res.code} — ${res.value}٪ تخفیف اعمال شد`);
+        const amount =
+          res.type === 'PERCENT'
+            ? Math.round(total * (res.value / 100))
+            : Math.min(total, res.value);
+        setDiscount(amount);
+        setDiscountMsg(
+          `کد ${res.code} — ${res.type === 'PERCENT' ? `${res.value}٪` : formatPrice(res.value)} تخفیف اعمال شد`,
+        );
       }
     } catch (err) {
       setDiscountMsg(err instanceof Error ? err.message : 'کد نامعتبر');

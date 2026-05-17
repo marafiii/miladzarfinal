@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   ApplyDiscountCodeUsecase,
@@ -6,6 +6,10 @@ import {
 } from '../../../application/use-cases/index.js';
 import { ApplyDiscountCodeDto } from '../../dtos/apply-discount-code.dto.js';
 import { toApiSuccess } from '../../../../shared/mappers/api-response.mapper.js';
+import {
+  DISCOUNT_CODE_REPOSITORY,
+  type DiscountCodeRepositoryPort,
+} from '../../../domain/interfaces/discount-code-repository.interface.js';
 
 @ApiTags('discount-client')
 @Controller('v1/client/discount-codes')
@@ -13,6 +17,8 @@ export class DiscountClientController {
   constructor(
     private readonly validateCode: ValidateDiscountCodeUsecase,
     private readonly applyCode:    ApplyDiscountCodeUsecase,
+    @Inject(DISCOUNT_CODE_REPOSITORY)
+    private readonly discountRepo: DiscountCodeRepositoryPort,
   ) {}
 
   /**
@@ -51,5 +57,13 @@ export class DiscountClientController {
   async apply(@Body() dto: ApplyDiscountCodeDto) {
     const result = await this.applyCode.execute(dto.code, dto.userId);
     return toApiSuccess(result);
+  }
+
+  @Get('uses')
+  @ApiOperation({ summary: 'تاریخچه استفاده از کدهای تخفیف کاربر' })
+  @ApiQuery({ name: 'userId', required: true })
+  async listUses(@Query('userId') userId: string) {
+    const items = await this.discountRepo.listUsesByUser(userId);
+    return toApiSuccess(items);
   }
 }

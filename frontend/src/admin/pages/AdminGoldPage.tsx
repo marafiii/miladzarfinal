@@ -35,18 +35,13 @@ export function AdminGoldPage() {
   };
 
   const calculate = async () => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL ?? '/api'}/v1/client/gold-price/calculate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        goldWeight: Number(calc.goldWeight),
-        karat: Number(calc.karat),
-        wagePercent: Number(calc.wagePercent),
-        profitMarginPercent: Number(calc.profitMarginPercent),
-      }),
+    const result = await goldService.calculateGoldPrice({
+      goldWeight: Number(calc.goldWeight),
+      karat: Number(calc.karat),
+      wagePercent: Number(calc.wagePercent),
+      profitMarginPercent: Number(calc.profitMarginPercent),
     });
-    const j = await res.json();
-    setCalcResult(j.data);
+    setCalcResult(result);
   };
 
   return (

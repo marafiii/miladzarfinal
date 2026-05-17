@@ -34,3 +34,16 @@ export async function getGoldPriceHistory(limit = 48): Promise<GoldPriceHistoryP
     });
   }
 }
+
+export async function calculateGoldPrice(body: {
+  goldWeight: number;
+  karat: number;
+  wagePercent: number;
+  profitMarginPercent: number;
+}): Promise<{ finalPrice: number }> {
+  const res = await api<ApiResponse<{ finalPrice: number }>>(
+    '/v1/client/gold-price/calculate',
+    { method: 'POST', body: JSON.stringify(body) },
+  );
+  return res.data;
+}

@@ -16,6 +16,7 @@ interface AuthState {
   profile: UserProfile | null;
   loading: boolean;
   login: (phone: string, password: string) => Promise<void>;
+  register: (username: string, password: string) => Promise<void>;
   loginWithOtp: (phone: string, code: string) => Promise<void>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
@@ -47,21 +48,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshProfile().finally(() => setLoading(false));
   }, [refreshProfile]);
 
-  const login = useCallback(async (phone: string, password: string) => {
-    const u = await authService.loginWithCredentials(phone, password);
+  const establishSession = useCallback(async (u: User) => {
     setUser(u);
     localStorage.setItem(USER_KEY, JSON.stringify(u));
     const p = await userService.getProfile(u.id);
     setProfile(p);
   }, []);
 
+  const login = useCallback(async (phone: string, password: string) => {
+    const u = await authService.loginWithCredentials(phone, password);
+    await establishSession(u);
+  }, [establishSession]);
+
+  const register = useCallback(async (username: string, password: string) => {
+    const u = await authService.registerWithCredentials(username, password);
+    await establishSession(u);
+  }, [establishSession]);
+
   const loginWithOtp = useCallback(async (phone: string, code: string) => {
     const u = await authService.verifyOtp(phone, code);
-    setUser(u);
-    localStorage.setItem(USER_KEY, JSON.stringify(u));
-    const p = await userService.getProfile(u.id);
-    setProfile(p);
-  }, []);
+    await establishSession(u);
+  }, [establishSession]);
 
   const logout = useCallback(() => {
     setUser(null);
@@ -84,12 +91,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       loading,
       login,
+      register,
       loginWithOtp,
       logout,
       refreshProfile,
       updateProfile,
     }),
-    [user, profile, loading, login, loginWithOtp, logout, refreshProfile, updateProfile],
+    [user, profile, loading, login, register, loginWithOtp, logout, refreshProfile, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

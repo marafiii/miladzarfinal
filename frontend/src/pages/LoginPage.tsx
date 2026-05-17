@@ -6,7 +6,7 @@ import { Input } from '../components/ui/Input';
 import * as authService from '../services/auth.service';
 
 export function LoginPage() {
-  const { login, loginWithOtp } = useAuth();
+  const { login, register, loginWithOtp } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<'password' | 'otp' | 'register'>('password');
   const [phone, setPhone] = useState('');
@@ -22,8 +22,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       if (mode === 'register') {
-        await authService.registerWithCredentials(phone, password);
-        await login(phone, password);
+        await register(phone, password);
       } else if (mode === 'password') {
         await login(phone, password);
       } else {

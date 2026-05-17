@@ -7,21 +7,29 @@ import { GoldPriceChart } from '../components/charts/GoldPriceChart';
 import { formatPrice, VIP_LABELS, formatDateTime } from '../lib/format';
 import * as goldService from '../services/gold.service';
 import { getOrderStats } from '../services/order.service';
-import { getDiscountUses, SAMPLE_ACTIVE_CODES } from '../services/discount.service';
-import type { GoldPriceCurrent, GoldPriceHistoryPoint } from '../types';
+import { getDiscountUses } from '../services/discount.service';
+import type { DiscountUse, GoldPriceCurrent, GoldPriceHistoryPoint } from '../types';
 import { Badge } from '../components/ui/Badge';
 
 export function DashboardPage() {
   const { profile, user } = useAuth();
   const [gold, setGold] = useState<GoldPriceCurrent | null>(null);
   const [history, setHistory] = useState<GoldPriceHistoryPoint[]>([]);
+  const [usedCodes, setUsedCodes] = useState<DiscountUse[]>([]);
   const orderStats = getOrderStats(user?.id);
-  const usedCodes = user ? getDiscountUses(user.id) : [];
 
   useEffect(() => {
     goldService.getCurrentGoldPrice().then(setGold);
     goldService.getGoldPriceHistory(48).then(setHistory);
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setUsedCodes([]);
+      return;
+    }
+    getDiscountUses(user.id).then(setUsedCodes);
+  }, [user?.id]);
 
   return (
     <div className="space-y-6">
@@ -85,39 +93,25 @@ export function DashboardPage() {
           <GoldPriceChart data={history} />
         </Card>
 
-        <div className="space-y-6">
-          <Card title="کدهای تخفیف فعال">
+        <Card title="تخفیف‌ها">
+          {usedCodes.length === 0 ? (
+            <p className="text-sm text-ink-400">هنوز از کد تخفیفی استفاده نکرده‌اید.</p>
+          ) : (
             <ul className="space-y-2">
-              {SAMPLE_ACTIVE_CODES.map((c) => (
-                <li
-                  key={c.code}
-                  className="flex items-center justify-between rounded-xl bg-gold-50 px-3 py-2"
-                >
-                  <span className="font-mono text-sm font-bold text-gold-800">{c.code}</span>
-                  <span className="text-xs text-ink-500">{c.value}٪</span>
+              {usedCodes.slice(0, 5).map((u) => (
+                <li key={u.id} className="text-sm">
+                  <span className="font-mono text-gold-700">{u.code}</span>
+                  <span className="mr-2 text-ink-400">
+                    — {u.value}{u.type === 'PERCENT' ? '٪' : ' تومان'}
+                  </span>
                 </li>
               ))}
             </ul>
-            <Link to="/discounts" className="mt-3 block text-center text-sm text-gold-600 hover:underline">
-              مشاهده همه
-            </Link>
-          </Card>
-
-          <Card title="آخرین استفاده از تخفیف">
-            {usedCodes.length === 0 ? (
-              <p className="text-sm text-ink-400">هنوز استفاده‌ای ثبت نشده</p>
-            ) : (
-              <ul className="space-y-2">
-                {usedCodes.slice(0, 3).map((u) => (
-                  <li key={u.id} className="text-sm">
-                    <span className="font-mono text-gold-700">{u.code}</span>
-                    <span className="mr-2 text-ink-400">— {u.value}٪</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
+          )}
+          <Link to="/discounts" className="mt-3 block text-center text-sm text-gold-600 hover:underline">
+            مدیریت کدهای تخفیف
+          </Link>
+        </Card>
       </div>
 
       <Card title="خلاصه سفارشات اخیر">

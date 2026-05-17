@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AdminCard } from '../components/ui/AdminCard';
-import { adminPost, adminPatch, adminDelete } from '../services/admin-api';
+import { adminPost, adminDelete } from '../services/admin-api';
+import { listAdminCategoryTree } from '../services/admin-catalog.service';
 
 interface CatNode {
   id: string;
@@ -15,9 +16,8 @@ export function AdminCategoriesPage() {
   const [form, setForm] = useState({ name: '', slug: '', parentId: '' });
 
   const load = () => {
-    fetch(`${import.meta.env.VITE_API_URL ?? '/api'}/v1/client/category?all=true`)
-      .then((r) => r.json())
-      .then((j: { data?: CatNode[] }) => setTree(j.data ?? []))
+    listAdminCategoryTree()
+      .then(setTree)
       .catch(() => setTree([]));
   };
 

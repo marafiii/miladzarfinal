@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AdminCard } from '../components/ui/AdminCard';
 import { formatPrice } from '../../lib/format';
 import { adminPost, adminPatch, adminDelete } from '../services/admin-api';
+import { listAdminProducts } from '../services/admin-catalog.service';
 
 interface ProductRow {
   id: string;
@@ -23,9 +24,8 @@ export function AdminProductsPage() {
   const [editId, setEditId] = useState<string | null>(null);
 
   const load = () => {
-    fetch(`${import.meta.env.VITE_API_URL ?? '/api'}/v1/client/products?limit=50`)
-      .then((r) => r.json())
-      .then((j: { data?: ProductRow[] }) => setItems(j.data ?? []))
+    listAdminProducts(50)
+      .then((data) => setItems(data as ProductRow[]))
       .catch(() => setItems([]));
   };
 

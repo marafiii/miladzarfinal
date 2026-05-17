@@ -13,6 +13,7 @@ import { WishlistPage } from './pages/WishlistPage';
 import { CartPage } from './pages/CartPage';
 import { ReviewsPage } from './pages/ReviewsPage';
 import { DiscountsPage } from './pages/DiscountsPage';
+import { AdminRoutes } from './admin/routes/AdminRoutes';
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="reviews" element={<ReviewsPage />} />
         <Route path="discounts" element={<DiscountsPage />} />
       </Route>
+      <AdminRoutes />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

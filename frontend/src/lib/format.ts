@@ -44,3 +44,14 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   DELIVERED: 'تحویل شده',
   CANCELLED: 'لغو شده',
 };
+
+export const ORDER_STATUS_COLORS: Record<
+  string,
+  'default' | 'warning' | 'info' | 'success' | 'danger'
+> = {
+  PENDING: 'warning',
+  PROCESSING: 'info',
+  SHIPPED: 'info',
+  DELIVERED: 'success',
+  CANCELLED: 'danger',
+};

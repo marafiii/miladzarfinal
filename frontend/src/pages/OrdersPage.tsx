@@ -2,16 +2,8 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
-import { formatPrice, formatDate, ORDER_STATUS_LABELS } from '../lib/format';
+import { formatPrice, formatDate, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '../lib/format';
 import { getOrders } from '../services/order.service';
-
-const statusColor: Record<string, 'default' | 'warning' | 'info' | 'success' | 'danger'> = {
-  PENDING: 'warning',
-  PROCESSING: 'info',
-  SHIPPED: 'info',
-  DELIVERED: 'success',
-  CANCELLED: 'danger',
-};
 
 export function OrdersPage() {
   const { user } = useAuth();
@@ -41,7 +33,9 @@ export function OrdersPage() {
                   {o.discountAmount > 0 ? formatPrice(o.discountAmount) : '—'}
                 </td>
                 <td className="py-3">
-                  <Badge color={statusColor[o.status]}>{ORDER_STATUS_LABELS[o.status]}</Badge>
+                  <Badge color={ORDER_STATUS_COLORS[o.status]}>
+                    {ORDER_STATUS_LABELS[o.status] ?? o.status}
+                  </Badge>
                 </td>
                 <td className="py-3">
                   <Link to={`/orders/${o.id}`} className="text-gold-600 hover:underline">

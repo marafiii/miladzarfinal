@@ -4,7 +4,12 @@ import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { formatDateTime } from '../lib/format';
-import { getDiscountUses, validateDiscount } from '../services/discount.service';
+import {
+  formatDiscountLabel,
+  getDiscountUses,
+  isPercentageDiscount,
+  validateDiscount,
+} from '../services/discount.service';
 import type { DiscountUse } from '../types';
 
 export function DiscountsPage() {
@@ -24,7 +29,7 @@ export function DiscountsPage() {
       const res = await validateDiscount(code, user.id);
       setValidation(
         res.valid
-          ? `معتبر — ${res.value}${res.type === 'PERCENT' ? '٪' : ' تومان'} تخفیف`
+          ? `معتبر — ${formatDiscountLabel(res.value, res.type)} تخفیف`
           : res.message ?? 'نامعتبر',
       );
     } catch (err) {
@@ -50,7 +55,9 @@ export function DiscountsPage() {
             {used.map((u) => (
               <li key={u.id} className="flex justify-between py-3 text-sm">
                 <span className="font-mono text-gold-700">{u.code}</span>
-                <span>{u.value}{u.type === 'PERCENT' ? '٪' : ''} · {formatDateTime(u.usedAt)}</span>
+                <span>
+                  {u.value}{isPercentageDiscount(u.type) ? '٪' : ' تومان'} · {formatDateTime(u.usedAt)}
+                </span>
               </li>
             ))}
           </ul>

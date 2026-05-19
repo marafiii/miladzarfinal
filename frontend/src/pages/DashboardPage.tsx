@@ -7,7 +7,7 @@ import { GoldPriceChart } from '../components/charts/GoldPriceChart';
 import { formatPrice, VIP_LABELS, formatDateTime } from '../lib/format';
 import * as goldService from '../services/gold.service';
 import { getOrderStats } from '../services/order.service';
-import { getDiscountUses } from '../services/discount.service';
+import { getDiscountUses, isPercentageDiscount } from '../services/discount.service';
 import type { DiscountUse, GoldPriceCurrent, GoldPriceHistoryPoint } from '../types';
 import { Badge } from '../components/ui/Badge';
 
@@ -102,7 +102,7 @@ export function DashboardPage() {
                 <li key={u.id} className="text-sm">
                   <span className="font-mono text-gold-700">{u.code}</span>
                   <span className="mr-2 text-ink-400">
-                    — {u.value}{u.type === 'PERCENT' ? '٪' : ' تومان'}
+                    — {u.value}{isPercentageDiscount(u.type) ? '٪' : ' تومان'}
                   </span>
                 </li>
               ))}

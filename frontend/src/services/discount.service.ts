@@ -1,4 +1,5 @@
 import { api } from '../lib/api';
+import { formatPrice } from '../lib/format';
 import type {
   ApiResponse,
   DiscountApplyApi,
@@ -7,12 +8,33 @@ import type {
   DiscountValidationApi,
 } from '../types';
 
+/** بک‌اند از PERCENTAGE استفاده می‌کند */
+export function isPercentageDiscount(type: string): boolean {
+  return type === 'PERCENTAGE' || type === 'PERCENT';
+}
+
+export function calculateDiscountAmount(
+  subtotal: number,
+  value: number,
+  type: string,
+): number {
+  if (subtotal <= 0) return 0;
+  if (isPercentageDiscount(type)) {
+    return Math.round(subtotal * (value / 100));
+  }
+  return Math.min(subtotal, value);
+}
+
+export function formatDiscountLabel(value: number, type: string): string {
+  return isPercentageDiscount(type) ? `${value}٪` : formatPrice(value);
+}
+
 function mapValidation(data: DiscountValidationApi): DiscountValidation {
   return {
     valid: data.isValid,
     code: data.code ?? '',
     value: data.discountValue ?? 0,
-    type: data.discountType ?? 'PERCENT',
+    type: data.discountType ?? 'PERCENTAGE',
     message: data.reason ?? undefined,
   };
 }

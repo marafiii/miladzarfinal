@@ -35,13 +35,28 @@ export async function getGoldPriceHistory(limit = 48): Promise<GoldPriceHistoryP
   }
 }
 
+export interface GoldCalcResult {
+  goldWeight:   number;
+  karat:        number;
+  goldCost:     number;
+  wageCost:     number;
+  totalCost:    number;
+  finalPrice:   number;
+  currency:     string;
+  basedOnPrice: {
+    pricePerGram: number;
+    source:       string;
+    updatedAt:    string;
+  };
+}
+
 export async function calculateGoldPrice(body: {
-  goldWeight: number;
-  karat: number;
-  wagePercent: number;
+  goldWeight:          number;
+  karat:               number;
+  wagePercent:         number;
   profitMarginPercent: number;
-}): Promise<{ finalPrice: number }> {
-  const res = await api<ApiResponse<{ finalPrice: number }>>(
+}): Promise<GoldCalcResult> {
+  const res = await api<ApiResponse<GoldCalcResult>>(
     '/v1/client/gold-price/calculate',
     { method: 'POST', body: JSON.stringify(body) },
   );

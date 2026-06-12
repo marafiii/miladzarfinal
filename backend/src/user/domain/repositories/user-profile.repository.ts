@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma, VIP_LEVEL } from '@prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service.js';
 import type {
   AdminUserListItem,
@@ -65,10 +66,14 @@ export class UserProfileRepository implements UserProfileRepositoryPort {
     vipOnly?: boolean;
     activeOnly?: boolean;
   }): Promise<{ items: AdminUserListItem[]; total: number }> {
-    const where = {
+    const where: Prisma.UserProfileWhereInput = {
       deletedAt: null,
       ...(opts.vipOnly
-        ? { vipLevel: { in: ['SILVER', 'GOLD', 'PLATINUM'] as const } }
+        ? {
+            vipLevel: {
+              in: [VIP_LEVEL.SILVER, VIP_LEVEL.GOLD, VIP_LEVEL.PLATINUM],
+            },
+          }
         : {}),
       ...(opts.activeOnly ? { totalPurchaseAmount: { gt: 0 } } : {}),
     };
